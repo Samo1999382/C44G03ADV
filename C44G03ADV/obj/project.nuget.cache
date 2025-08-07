@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "89m5lk/cznI=",
+  "success": true,
+  "projectFilePath": "/home/armo38/RiderProjects/C44G03ADV/C44G03ADV/C44G03ADV.csproj",
+  "expectedPackageFiles": [
+    "/home/armo38/.nuget/packages/microsoft.aspnetcore.app.ref/8.0.15/microsoft.aspnetcore.app.ref.8.0.15.nupkg.sha512"
+  ],
+  "logs": []
+}

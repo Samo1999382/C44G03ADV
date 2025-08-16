@@ -1,64 +1,68 @@
-﻿using System.Collections.Generic;
-namespace C44G03ADV;
+﻿using System;
+using System.Collections.Generic;
 
-// 1- implement a function to reverse the elements of a queue using a stack.Given a Queue,
-public class QueueReverser
+public class Book
 {
-    public static void ReverseQueue(Queue<int> queue)
+    public string ISBN { get; set; }
+    public string Title { get; set; }
+    public string[] Authors { get; set; }
+    public DateTime PublicationDate { get; set; }
+    public decimal Price { get; set; }
+
+    public Book(string _ISBN, string _Title, string[] _Authors, DateTime _PublicationDate, decimal _Price)
     {
-        Stack<int> stack = new Stack<int>();
-        
-        while (queue.Count > 0)
-        {
-            stack.Push(queue.Dequeue());
-        }
-        
-        while (stack.Count > 0)
-        {
-            queue.Enqueue(stack.Pop());
-        }
+        ISBN = _ISBN;
+        Title = _Title;
+        Authors = _Authors;
+        PublicationDate = _PublicationDate;
+        Price = _Price;
+    }
+
+    public override string ToString()
+    {
+        return $"ISBN: {ISBN}, Title: {Title}, Authors: {string.Join(", ", Authors)}, Publication Date: {PublicationDate.ToShortDateString()}, Price: {Price:C}";
     }
 }
 
-// 2- Given a Stack, implement a function to check if a string of parentheses is balanced using a stack.
-public class ParenthesesChecker
+public class BookFunctions
 {
-    public static string IsBalanced(string input)
+    public static string GetTitle(Book B)
     {
-        Stack<char> stack = new Stack<char>();
-        
-        foreach (char ch in input)
-        {
-            if (ch == '(' || ch == '[' || ch == '{')
-            {
-                stack.Push(ch);
-            }
-            else
-            {
-                // If stack is empty and we encounter a closing bracket
-                if (stack.Count == 0)
-                {
-                    return "Not Balanced";
-                }
-                
-                char top = stack.Pop();
-                
-                if (!IsMatchingPair(top, ch))
-                {
-                    return "Not Balanced";
-                }
-            }
-        }
-        
-        // If stack is empty, all brackets were matched
-        return stack.Count == 0 ? "Balanced" : "Not Balanced";
+        return B.Title;
     }
-    
-    private static bool IsMatchingPair(char opening, char closing)
+
+    public static string GetAuthors(Book B)
     {
-        return (opening == '(' && closing == ')') ||
-               (opening == '[' && closing == ']') ||
-               (opening == '{' && closing == '}');
+        return string.Join(", ", B.Authors);
+    }
+
+    public static string GetPrice(Book B)
+    {
+        return B.Price.ToString("C");
+    }
+}
+
+// User-defined delegate for case (a)
+public delegate string BookFunctionDelegate(Book B);
+
+public class LibraryEngine
+{
+    // Case (a): Using user-defined delegate
+    public static void ProcessBooksWithDelegate(List<Book> blist, BookFunctionDelegate fPtr)
+    {
+        foreach (Book B in blist)
+        {
+            Console.WriteLine(fPtr(B));
+        }
+    }
+
+    // Case (b): Using built-in Func delegate
+    public static void ProcessBooks(List<Book> blist, Func<Book, string> fPtr)
+    {
+        foreach (Book B in blist)
+        {
+            Console.WriteLine(fPtr(B));
+        }
     }
 }
 
@@ -66,23 +70,30 @@ class Program
 {
     static void Main(string[] args)
     {
-        // Note: i didnt print the reversed ques cuz it would need a helper fucntion to print the elements and i am runnign out of time so plz forgive me
-        Console.WriteLine("------ match Parentheses ------");
-        Queue<int> queue = new Queue<int>();
-        queue.Enqueue(1);
-        queue.Enqueue(2);
-        queue.Enqueue(3);
-        queue.Enqueue(4);
+        List<Book> books =
+        [
+            new Book("123-456", "C# Programming", ["Mohamed Arafa", "Ahmed Mofreh"],
+                new DateTime(2020, 1, 15), 49.99m),
+            new Book("789-012", "Advanced C#", ["Mohamed Samir"], new DateTime(2021, 5, 20), 59.99m)
+        ];
+
+        // Case (a): Using user-defined delegate
+        Console.WriteLine("Case (a): Using user-defined delegate - GetTitle");
+        BookFunctionDelegate titleDelegate = BookFunctions.GetTitle;
+        LibraryEngine.ProcessBooksWithDelegate(books, titleDelegate);
+
+        // Case (b): Using built-in Func delegate
+        Console.WriteLine("\nCase (b): Using built-in delegate - GetAuthors");
+        LibraryEngine.ProcessBooks(books, BookFunctions.GetAuthors);
+
+        // Case (c): Anonymous method (GetISBN)
+        Console.WriteLine("\nCase (c): Using anonymous method - GetISBN");
+        LibraryEngine.ProcessBooks(books, delegate(Book B) { return B.ISBN; });
+
+        // Case (d): Lambda expression (GetPublicationDate)
+        Console.WriteLine("\nCase (d): Using lambda expression - GetPublicationDate");
+        LibraryEngine.ProcessBooks(books, b => b.PublicationDate.ToShortDateString());
         
-        Console.WriteLine("Original Queue: " + string.Join(", ", queue));
-        QueueReverser.ReverseQueue(queue);
-        Console.WriteLine("Reversed Queue: " + string.Join(", ", queue));
-        
-        // Example 2: Check balanced parentheses
-        string input1 = "[()]{}";
-        string input2 = "[(])";
-        
-        Console.WriteLine($"Input: {input1} - {ParenthesesChecker.IsBalanced(input1)}");
-        Console.WriteLine($"Input: {input2} - {ParenthesesChecker.IsBalanced(input2)}");
+        // Note: I used to get "ambiguous invocation" error so i asked chatgpt how to solve it and it told me to rename the ProcessBooks func
     }
 }
